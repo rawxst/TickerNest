@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TickerNest</string>
+    <string name="market_server" translatable="false"></string>
+    <string name="privacy_url" translatable="false"></string>
+    <string name="publisher_name" translatable="false"></string>
+    <string name="support_email" translatable="false"></string>
+    <color name="launcher_graphite">#101214</color>
+    <color name="navy">#101214</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">@color/navy</item>
+        <item name="android:colorAccent">#925109</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="SheetMotion">
+        <item name="android:windowEnterAnimation">@anim/sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/sheet_exit</item>
+    </style>
+</resources>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>TickerNest privacy policy · Draft</title>
+  <style>
+    :root { color-scheme: light dark; --ink: #152139; --muted: #465774; --paper: #fff; --brand: #234ec1; --rule: #dce2ef; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #eff4ff; --muted: #b9c7dc; --paper: #101a30; --brand: #a6c2ff; --rule: #354766; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 1.06rem/1.65 system-ui, sans-serif; }
+    main { max-width: 46rem; margin: auto; padding: 2rem 1.25rem 4rem; overflow-wrap: anywhere; }
+    aside { background: #fff2ce; color: #6d4000; border-left: .25rem solid #bd7000; padding: .85rem 1rem; }
+    mark { color: #6d4000; background: #fff2ce; padding: .1rem .2rem; border-radius: .2rem; }
+    h1, h2 { line-height: 1.18; letter-spacing: -.03em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 1.5rem 0 .5rem; }
+    h2 { font-size: 1.35rem; margin: 2rem 0 .75rem; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+    p { margin: .7rem 0; }
+    header p { color: var(--muted); }
+    strong { color: var(--brand); }
+    li { margin: .65rem 0; }
+    ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+<main>
+  <aside>Unpublished draft for the fixed-server edition of TickerNest 4.5. The publisher must complete the highlighted fields, check the final app and service configuration, and remove this notice before publication.</aside>
+  <header>
+    <h1>TickerNest privacy policy</h1>
+    <p>Effective <mark>[date]</mark> · Published by <mark>[full publisher name]</mark></p>
+  </header>
+  <p>TickerNest lets you follow Indian stocks and indices without a TickerNest account. It keeps your watchlists and alert rules on your device. To show prices, it sends requests for stock symbols to the market services described below. The app includes no advertising or analytics SDK.</p>
+
+  <h2>What stays on your phone</h2>
+  <p>The app stores list names and symbols, alert targets and results, display and language choices, your start screen, the publisher’s quote server address and recent quote data. These let you resume where you left off, see previously loaded prices without a connection and check alerts. The app evaluates alert targets on your phone. It keeps up to six ticker symbols you open from search. Clear these from the search screen. The app does not save typed search terms. Dashboard display choices stay on this device.</p>
+  <p>The app saves your sort choice and up to 16 recent multi-day charts on this phone. Saved charts are available for seven days. Expired charts are removed when accessed or when new charts are saved. You can remove them immediately with Settings → Clear saved charts. Intraday charts are excluded from this storage.</p>
+  <p>The app can reuse the company directory on your phone for 24 hours. A cached directory from a configured server also records that server’s address. These files may remain until replaced or cleared with app storage. News and calendar results stay in memory.</p>
+  <p>Anyone who can see your home screen may see watchlist information in the widget. Android may show alerts on the lock screen, depending on your notification settings.</p>
+
+  <h2>What market services receive</h2>
+  <p>When you load quotes, charts, comparisons, directories, news or events, the service handling the request sees your IP address, request time, network metadata and any requested ticker symbols or chart periods. When mini charts are enabled, the app also requests one month of history for visible stocks and indices. Mini chart previews stay in memory during use. You can turn them off in Customize Markets. These details can reveal which companies you follow. Quote requests can include featured symbols alongside symbols from your lists and alerts. They do not include your list names or price targets.</p>
+  <ul>
+    <li><strong>Quote server.</strong> The publisher’s server receives the requested symbols and periods and uses its market data providers to retrieve the information. Tap Market data in Settings to see the host name.</li>
+    <li><strong>External links.</strong> Opening a story or event link sends you to a separate website. Its operator processes your visit under its own policy.</li>
+  </ul>
+  <p><mark>[Identify the final default service, hosting and content providers, countries of processing, privacy links and any other recipients. Remove unused feed descriptions.]</mark></p>
+
+  <h2>Background requests and notifications</h2>
+  <p>Adding a widget or opting into background alert checks lets Android schedule requests for relevant symbols while the app is closed. The app checks network availability and can resume scheduled work after a restart. Android controls when checks run. They may use mobile data.</p>
+  <p>Background checks use the same publisher service as the main app. To stop periodic requests, turn off background checks in Alerts and remove any widgets. You can separately disable phone notifications in Android settings.</p>
+
+  <h2>Watchlist files</h2>
+  <p>Back up watchlists creates a plain-text JSON file containing list names and symbols. Android lets you choose a local folder or a connected storage provider. Anyone with file access can read it. The app reads the file you select for restore and asks before merging lists. Your chosen storage provider controls its copies, retention and sharing. Delete exported files separately, including copies in cloud storage.</p>
+
+  <h2>Diagnostics and feedback</h2>
+  <p>The app can store a short code-only summary of the latest crash locally to help diagnose problems. TickerNest does not automatically upload this summary. To remove it, open Privacy and select Clear crash report.</p>
+  <p>Send feedback shows the app version and Android API level. You can add a message and explicitly choose to include a saved crash summary. The crash-report checkbox starts unchecked. If you choose to share, Android passes the report to the app you select. Review the destination and omit passwords, access keys and other private information. The recipient may also receive your contact details through the sharing service. If you send a report to us, we use it to investigate and answer your request.</p>
+
+  <h2>Security, retention and deletion</h2>
+  <p>The app uses Android app storage and HTTPS for market requests. Local settings and lists remain until changed or erased. More recent prices and crash summaries may replace earlier entries. Remove individual saved symbols and alerts in the app, or choose Erase app data in TickerNest Settings and confirm to reset the local app. You can also clear storage in Android settings. Clearing storage leaves exported files and feedback already shared with other services intact.</p>
+  <p><mark>[State the publisher's actual hosting and support safeguards, log fields and retention periods, feedback deletion schedule, service backup policy and how deletion requests are handled.]</mark></p>
+
+  <h2>Questions and privacy requests</h2>
+  <p>Contact <mark>[publisher privacy contact and monitored email address]</mark> for access, corrections, deletion or questions about this policy. Include only the details needed to locate your request.</p>
+  <p><mark>[Add the publisher's regional contact details, audience and age practices, applicable rights and notification process for policy changes.]</mark></p>
+</main>
+</body>
+</html>

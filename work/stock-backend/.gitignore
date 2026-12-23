@@ -1,0 +1,5 @@
+.env
+.env.local
+news.json
+events.json
+.test-content-*.json

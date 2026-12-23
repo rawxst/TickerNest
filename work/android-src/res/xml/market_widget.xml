@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Redraw saved-price labels while offline. QuoteJob controls network refreshes. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/watch_widget"
+    android:previewLayout="@layout/watch_widget"
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    android:minWidth="250dp" android:minHeight="130dp"
+    android:minResizeWidth="216dp" android:minResizeHeight="130dp"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

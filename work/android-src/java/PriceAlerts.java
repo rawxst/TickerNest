@@ -357,12 +357,14 @@ public final class PriceAlerts {
         LinearLayout.LayoutParams identitySize = new LinearLayout.LayoutParams(0, WRAP, 1);
         identitySize.setMarginStart(dp(10));
         head.addView(identity, identitySize);
-        head.addView(iconButton("trash", "Remove " + alert.name + " price alert", () -> {
-            alerts.remove(alert);
+        String remove=String.format(Locale.ROOT,Words.tr("Delete %s?"),alert.name);
+        head.addView(iconButton("trash",remove,()->HoldDelete.show(activity,remove,
+                Words.tr("This removes the price alert from this device."),()->{
+            if(!alerts.remove(alert)) return;
             notifications.cancel(alert.id, 1);
             save();
             toast("Price alert removed.");
-        }), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        })), new LinearLayout.LayoutParams(dp(48), dp(48)));
         append(card, head, 0);
         append(card, label((alert.above ? "At or above " : "At or below ") + format(alert.target, alert.index),
                 19, INK, 600), 16);

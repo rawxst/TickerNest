@@ -16,7 +16,7 @@ Track Indian stocks with charts, watchlists, alerts and a home screen widget
 
 Check the stocks you follow from your Android home screen. Add the TickerNest widget to see your watchlist at a glance, then open a stock to explore its price history.
 
-Search by company name or ticker. Tap the star to save a stock, organise favourites into separate lists and swipe between them. Choose the screen you want to see first when you open the app.
+Search by company name or ticker. Tap the heart to save a stock, organise favourites into separate lists and swipe between them. Choose the screen you want to see first when you open the app.
 
 Compare two stocks over the dates they share. Inspect prices on a line chart and switch to candlesticks when your data source provides the full price range. View the last saved quotes when you lose your connection.
 

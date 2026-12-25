@@ -81,10 +81,10 @@ function Get-TickerNestBuildProfile {
         $keyAlias = $config.keyAlias.Trim()
         if ($keyAlias.StartsWith('-')) { throw 'Invalid signing key alias.' }
     }
-    $prefix = Join-Path $workspace ("outputs/TickerNest-5.0" + $suffix)
+    $prefix = Join-Path $workspace ("outputs/TickerNest-5.1" + $suffix)
     [pscustomobject]@{
         Workspace = $workspace
-        Build = Join-Path $workspace ("work/android-50" + $suffix)
+        Build = Join-Path $workspace ("work/android-51" + $suffix)
         Apk = $prefix + '.apk'
         Bundle = $prefix + '.aab'
         Fixed = [bool]($Staging -or $Production)

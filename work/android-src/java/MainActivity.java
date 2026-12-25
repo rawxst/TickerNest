@@ -69,7 +69,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
 
     private TextView resultTitle, notes;
     private View snack;
-    private LinearLayout details, stats, rangePicker;
+    private LinearLayout details, stats;
     private ChartPanel chart;
     private String plottedKey;
     private boolean refreshingSavedChart;
@@ -81,7 +81,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         TextView status, warning, sparkLabel;
         String plottedIndex;
         Segments indices;
-        ImageView refreshIcon;
+        RefreshButton refreshIcon;
         View lamp;
         ListView list;
         ScrollView scroll;
@@ -334,10 +334,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
     }
 
     private void manualRefresh() {
-        if (page.refreshIcon != null) {
-            ImageView button = page.refreshIcon;
-            button.animate().rotation(360).setDuration(450).withEndAction(() -> button.setRotation(0)).start();
-        }
+        if(busy) return;
         refresh();
         requestChart(true);
     }
@@ -418,6 +415,14 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             if(prior==null || prior.expires<=now) missing.add(symbol);
         }
         engine.previews(missing);
+        if(!missing.isEmpty()) {
+            for(int i=0;i<page.list.getChildCount();i++) {
+                View child=page.list.getChildAt(i);
+                if(!(child instanceof StockRow)) continue;
+                StockRow row=(StockRow)child;
+                if(row.mini!=null && engine.pendingPreview(row.bound)) row.mini.loading();
+            }
+        }
     }
 
     @Override public void onPreviews(Map<String,JSONObject> results) {
@@ -754,7 +759,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
                 stage.removeView(page.screen);
             }
         }
-        chart=null; details=null; stats=null; rangePicker=null; plottedKey=null;
+        chart=null; details=null; stats=null; plottedKey=null;
         refreshingSavedChart=false;
         notes=null; resultTitle=null;
         if(selected==null && !searching) {
@@ -782,10 +787,10 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         screen.setBackgroundColor(SURFACE);
         stage.addView(screen,FILL,FILL);
         if(selected!=null) detailPage(screen);
-        else searchPage(screen);
+        else searchPage(screen,animate);
         statusLine();
         requestChart(false);
-        if(animate) enter(screen,14);
+        if(animate && selected!=null) enter(screen,14);
     }
 
     private LinearLayout scroll(LinearLayout parent) {
@@ -843,7 +848,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
                 add(head,action("sliders",Words.tr("Customize Markets"),dashboard::show),46,46);
                 gap(head,4);
             }
-            page.refreshIcon = action("refresh","Refresh market data",this::manualRefresh);
+            page.refreshIcon = new RefreshButton(this,"Refresh market data",this::manualRefresh);
             add(head,page.refreshIcon,46,46);
             gap(head,4);
             boolean looking = tab==0 || tab==3;
@@ -870,6 +875,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
     }
 
     private void statusLine() {
+        if(page.refreshIcon!=null) page.refreshIcon.loading(busy);
         if (page.warning != null) {
             page.warning.setVisibility(error == null ? View.GONE : View.VISIBLE);
             if(error!=null) page.warning.setText(Words.tr(book.quotes.length()==0 ? (busy ? "Retrying…" : "Quotes unavailable  ·  Tap to retry")
@@ -950,7 +956,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         divider(tabShell);
         TabBar nav=tabBar=new TabBar(this);
         inset(nav,4,6);
-        String[] icons = {"market","star","bell","explore","settings"};
+        String[] icons = {"market","heart","bell","explore","settings"};
         for (int i : new int[]{0,1,3,2,4}) {
             final int dest = i;
             FrameLayout item=new FrameLayout(this);
@@ -1017,40 +1023,21 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             }
             LinearLayout section = line();
             TextView stocks=single(label(dashboard.savedList ? "Watchlist" : "Stocks",20,INK,730));
-            boolean stacked=layoutWidth<345 || getResources().getConfiguration().fontScale>1.12f || Words.language!=0;
+            boolean stacked=layoutWidth<350 || (dashboard.savedList && layoutWidth<390) || getResources().getConfiguration().fontScale>1.12f || Words.language!=0;
             if(stacked) {
                 add(head,stocks,FILL,AUTO);
                 gap(head,8);
             } else add(section,stocks,0,AUTO);
             String[] labels = {"All","Gainers","Losers"};
-            TextView[] filters=new TextView[labels.length];
-            for (int i=0; i<labels.length; i++) {
-                int choice = i;
-                TextView chip=filters[i]=label(labels[i],13,filter==i ? INK : MUTED,600);
-                inset(chip,narrow()?6:10,10);
-                tap(chip,0,12,() -> {
-                    if(filter==choice) return;
-                    filter=choice;
-                    positions[0]=offsets[0]=0;
-                    for(int k=0;k<filters.length;k++) {
-                        TextView option=filters[k];
-                        option.setSelected(k==filter);
-                        option.setTextColor(k==filter ? INK : MUTED);
-                    }
-                    populate();
-                    page.list.setSelectionFromTop(0,0);
-                    enter(chip,3);
-                });
-                android.graphics.drawable.StateListDrawable fill=new android.graphics.drawable.StateListDrawable();
-                fill.addState(new int[]{android.R.attr.state_selected},bg(this,PAPER,12));
-                fill.addState(new int[]{android.R.attr.state_pressed},bg(this,LIGHT,12));
-                fill.addState(new int[]{android.R.attr.state_focused},bg(this,LIGHT,12));
-                fill.addState(new int[]{},new ColorDrawable(0));
-                chip.setBackground(fill);
-                chip.setSelected(filter==i);
-                chip.setGravity(Gravity.CENTER);
-                add(section,chip,stacked ? 0 : AUTO,AUTO);
-            }
+            Segments filters=new Segments(this,labels,filter,false,choice->{
+                if(filter==choice) return;
+                filter=choice;
+                positions[0]=offsets[0]=0;
+                populate();
+                page.list.setSelectionFromTop(0,0);
+            },true);
+            int span=Math.min(244,Math.max(204,layoutWidth-158));
+            add(section,filters,stacked ? FILL : span,AUTO);
             add(head,section,FILL,AUTO);
             gap(head,6);
         } else {
@@ -1166,7 +1153,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         }
     }
 
-    private void searchPage(LinearLayout screen) {
+    private void searchPage(LinearLayout screen,boolean animate) {
         LinearLayout header = line();
         inset(header,12,10);
         add(header,action("back","Back",this::back),46,46);
@@ -1221,6 +1208,21 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             else hideKeys();
             return true;
         });
+        if(animate && ValueAnimator.areAnimatorsEnabled()) {
+            field.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override public void onLayoutChange(View v,int l,int t,int r,int b,int ol,int ot,int or,int ob) {
+                    if(v.getWidth()==0) return;
+                    v.removeOnLayoutChangeListener(this);
+                    int radius=v.getHeight()/2;
+                    Animator unroll=ViewAnimationUtils.createCircularReveal(v,v.getWidth()-radius,radius,
+                            radius,v.getWidth());
+                    unroll.setInterpolator(EASE);
+                    unroll.setDuration(285);
+                    unroll.start();
+                }
+            });
+            enter(page.list,10);
+        }
         input.requestFocus();
         input.postDelayed(() -> {
             if (input.isAttachedToWindow()) getSystemService(InputMethodManager.class)
@@ -1240,11 +1242,26 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         return view;
     }
 
-    // Keep Android's built-in fling and edge stretch. Rotate the toolbar icon as the list is pulled.
+    // Keep list flings native. The top edge owns only a deliberate downward pull.
     private final class MarketList extends ListView {
         private float origin, distance;
         private float firstX;
-        private boolean tracking;
+        private boolean tracking, pulling, armed;
+
+        private void cancelListGesture(MotionEvent event) {
+            MotionEvent cancel=MotionEvent.obtain(event);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            super.dispatchTouchEvent(cancel);
+            cancel.recycle();
+        }
+
+        private void settle() {
+            animate().cancel();
+            if(ValueAnimator.areAnimatorsEnabled() && isShown() && getTranslationY()!=0) {
+                animate().translationY(0).setDuration(330)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(.85f)).start();
+            } else setTranslationY(0);
+        }
 
         MarketList() {
             super(MainActivity.this);
@@ -1260,35 +1277,50 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         }
 
         @Override public boolean dispatchTouchEvent(MotionEvent event) {
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) {
-                firstX=event.getX();
-                tracking = !busy && !canScrollVertically(-1);
-                origin = event.getY();
-                distance = 0;
+            int action=event.getActionMasked();
+            float dx=event.getRawX()-firstX, dy=event.getRawY()-origin;
+            if(action==MotionEvent.ACTION_DOWN) {
+                firstX=event.getRawX();
+                origin=event.getRawY();
+                tracking=!busy && !canScrollVertically(-1);
+                armed=pulling=false;
+                distance=0;
             }
-            if (tracking && page.refreshIcon != null) {
-                if (action == MotionEvent.ACTION_MOVE) {
-                    distance = Math.max(0,event.getY()-origin);
-                    if (distance>0 || page.refreshIcon.getRotation()!=0) {
-                        page.refreshIcon.setRotation(Math.min(265, 265*distance/d(90)));
+            if(tracking && !pulling && (action==MotionEvent.ACTION_POINTER_DOWN ||
+                    (action==MotionEvent.ACTION_MOVE && (dy < -d(8) || Math.abs(dx)>d(14))))) tracking=false;
+            if(tracking && action==MotionEvent.ACTION_MOVE && !busy && page.list==this &&
+                    page.refreshIcon!=null && (pulling || (dy>d(10) && dy>Math.abs(dx)*1.4f))) {
+                if(!pulling) {
+                    cancelListGesture(event);
+                    pulling=true;
+                    animate().cancel();
+                    page.refreshIcon.animate().cancel();
+                }
+                distance=Math.max(0,dy-d(10));
+                if(ValueAnimator.areAnimatorsEnabled()) {
+                    setTranslationY(d(72)*(1f-(float)Math.exp(-distance/d(110))));
+                    page.refreshIcon.setRotation(Math.min(295,295*distance/d(80)));
+                }
+                if(!armed && distance>=d(80)) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                armed=distance>=d(80);
+            }
+            if(pulling) {
+                if(action!=MotionEvent.ACTION_MOVE) {
+                    boolean trigger=action==MotionEvent.ACTION_UP && armed && !busy &&
+                            dy>=d(90) && page.list==this && !canScrollVertically(-1);
+                    pulling=tracking=armed=false;
+                    settle();
+                    if(page.list==this && page.refreshIcon!=null) {
+                        page.refreshIcon.animate().rotation(0).setDuration(165).start();
+                        if(trigger) manualRefresh();
                     }
                 }
-                if (action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) {
-                    tracking = false;
-                    if (action==MotionEvent.ACTION_UP && distance >= d(90) && !canScrollVertically(-1)) {
-                        page.refreshIcon.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-                        manualRefresh();
-                    } else if (distance>0) page.refreshIcon.animate().rotation(0).setDuration(160).start();
-                }
+                return true;
             }
-            if (action==MotionEvent.ACTION_UP && tab==1 && Math.abs(event.getX()-firstX)>d(80)
-                    && Math.abs(event.getY()-origin)<d(40) && book.lists.size()>1) {
-                MotionEvent cancel=MotionEvent.obtain(event);
-                cancel.setAction(MotionEvent.ACTION_CANCEL);
-                super.dispatchTouchEvent(cancel);
-                cancel.recycle();
-                options.swipe(event.getX()<firstX ? 1 : -1);
+            if(action==MotionEvent.ACTION_UP && tab==1 && Math.abs(dx)>d(80) &&
+                    Math.abs(dy)<d(40) && book.lists.size()>1) {
+                cancelListGesture(event);
+                options.swipe(dx<0 ? 1 : -1);
                 return true;
             }
             return super.dispatchTouchEvent(event);
@@ -1298,9 +1330,11 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
     private void attachList() {
         page.adapter = new Symbols();
         if(tab==1 && !searching && watch.canReorder()) page.list.setOnDragListener((view,event)->{
-            if(!(event.getLocalState() instanceof String) || page.list!=view) return false;
-            String symbol=(String)event.getLocalState();
+            if(!(event.getLocalState() instanceof StockDrag) || page.list!=view) return false;
+            StockDrag drag=(StockDrag)event.getLocalState();
+            String symbol=drag.symbol;
             if(event.getAction()==DragEvent.ACTION_DRAG_LOCATION) {
+                drag.follow(view,event.getY());
                 if(event.getY()<d(48)) page.list.smoothScrollBy(-d(18),70);
                 if(event.getY()>page.list.getHeight()-d(48)) page.list.smoothScrollBy(d(18),70);
             }
@@ -1341,14 +1375,14 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
                 page.empty.setGravity(Gravity.CENTER_HORIZONTAL);
                 gap(page.empty,50);
                 boolean first=(tab==1 || dashboard.savedList) && book.saved.isEmpty();
-                ImageView mark = glyph(first ? "star_on" : "trend",ACCENT,32);
+                ImageView mark = glyph(first ? "heart_on" : "trend",ACCENT,32);
                 mark.setBackground(bg(this,LIGHT,36));
                 inset(mark,17,17);
                 add(page.empty,mark,70,70);
                 gap(page.empty,16);
                 add(page.empty,label(first ? "Save your first stock" : "No matching stocks",20,INK,700),AUTO,AUTO);
                 gap(page.empty,7);
-                TextView hint = label(first ? "Tap a star to add a stock to your watchlist." :
+                TextView hint = label(first ? "Tap a heart to add a stock to your watchlist." :
                         "Try a different filter.",14,MUTED,450);
                 hint.setGravity(Gravity.CENTER);
                 add(page.empty,hint,FILL,AUTO);
@@ -1391,8 +1425,8 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         return tile;
     }
 
-    private FavoriteStar star(String s) {
-        return new FavoriteStar(this,book.name(s),book.saved.contains(s),() -> {
+    private FavoriteHeart heart(String s) {
+        return new FavoriteHeart(this,book.name(s),book.saved.contains(s),() -> {
             int position=new ArrayList<>(book.saved).indexOf(s);
             boolean remove = book.saved.remove(s);
             if (!remove) {
@@ -1461,14 +1495,15 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
     private int priceWidth() { return Math.round((narrow()?80:88)*getResources().getConfiguration().fontScale); }
 
     private final class StockRow extends LinearLayout {
-        final LinearLayout content = line(), prices = col();
+        final LinearLayout content = line();
+        final QuoteColumn prices=new QuoteColumn(MainActivity.this);
         final TextView name = label("",narrow()?14:15,INK,650), ticker = single(label("",12,MUTED,500));
         final TextView price = label("",narrow()?15:16,INK,700), change = label("",13,MUTED,650);
         final ImageView next = glyph("chevron",MUTED,19);
         private final MiniChart mini;
         private final boolean compact;
         private String bound;
-        private FavoriteStar favorite;
+        private FavoriteHeart favorite;
         StockRow(boolean movable,boolean withMini) {
             super(MainActivity.this);
             compact=dashboard.compact && !searching;
@@ -1478,8 +1513,11 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             content.setMinimumHeight(d(compact ? 60 : 76));
             tap(content,0,0,() -> open(bound));
             if(movable) {
-                content.setOnLongClickListener(v->v.startDragAndDrop(
-                        ClipData.newPlainText("Reorder stock",bound),new View.DragShadowBuilder(v),bound,0));
+                content.setOnLongClickListener(v->{
+                    if(v.getWidth()==0 || v.getHeight()==0) return false;
+                    StockDrag drag=new StockDrag(v,bound);
+                    return v.startDragAndDrop(ClipData.newPlainText("Reorder stock",bound),drag,drag,View.DRAG_FLAG_OPAQUE);
+                });
             }
             LinearLayout title = col();
             name.setMaxLines(compact ? 1 : 2);
@@ -1538,7 +1576,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             }
             if (!s.equals(bound) || favorite.isSaved()!=book.saved.contains(s)) {
                 if (favorite!=null) content.removeView(favorite);
-                favorite = star(s);
+                favorite = heart(s);
                 add(content,favorite,48,48);
             }
             bound=s;
@@ -1562,7 +1600,14 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             price.setMinWidth(loading ? d(74) : 0);
             change.setMinWidth(loading ? d(48) : 0);
             String value=loading ? "" : book.price(s);
-            if (s.equals(price.getTag()) && !price.getText().toString().equals(value)
+            boolean same=s.equals(price.getTag());
+            prices.bind(loading,same,book.quote(s)!=null);
+            if(!same) {
+                price.animate().cancel();
+                price.setAlpha(1);
+                price.setTranslationY(0);
+            }
+            if (same && price.length()>0 && !price.getText().toString().equals(value)
                     && price.isAttachedToWindow() && !loading && ValueAnimator.areAnimatorsEnabled()) {
                 price.setTranslationY(d(5));
                 price.setAlpha(.35f);
@@ -1571,15 +1616,6 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             price.setTag(s);
             price.setText(value);
             change.setText(loading ? "" : book.change(s,false));
-            price.setBackground(loading ? bg(MainActivity.this,LINE,6) : null);
-            change.setBackground(loading ? bg(MainActivity.this,PAPER,6) : null);
-            if (loading && prices.getAnimation()==null && ValueAnimator.areAnimatorsEnabled()) {
-                android.view.animation.AlphaAnimation pulse = new android.view.animation.AlphaAnimation(.4f,1f);
-                pulse.setDuration(650);
-                pulse.setRepeatMode(android.view.animation.Animation.REVERSE);
-                pulse.setRepeatCount(android.view.animation.Animation.INFINITE);
-                prices.startAnimation(pulse);
-            } else if (!loading) prices.clearAnimation();
             change.setTextColor(book.trend(s));
         }
     }
@@ -1599,7 +1635,7 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         gap(company,3);
         add(company,single(label(book.identity(selected),12,MUTED,550)),FILL,AUTO);
         add(toolbar,company,0,AUTO);
-        add(toolbar,star(selected),48,48);
+        add(toolbar,heart(selected),48,48);
         add(screen,toolbar,FILL,AUTO);
         errorBar(screen);
         LinearLayout body = scroll(screen);
@@ -1609,10 +1645,16 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         chart = new ChartPanel(this,book,this::compareHistory);
         add(body,chart,FILL,AUTO);
         gap(body,12);
-        rangePicker = line();
+        LinearLayout rangePicker = line();
         inset(rangePicker,20,0);
         add(body,rangePicker,FILL,AUTO);
-        drawRanges();
+        String[] periods={"1D","1W","1M","3M","1Y"};
+        Segments ranges=new Segments(this,periods,Arrays.asList(periods).indexOf(range),false,i->{
+            if(range.equals(periods[i])) return;
+            range=periods[i];
+            requestChart(false);
+        },true);
+        add(rangePicker,ranges,FILL,AUTO);
         notes = label("",12,MUTED,450);
         inset(notes,20,12);
         add(body,notes,FILL,AUTO);
@@ -1638,7 +1680,8 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
         String s = selected;
         LinearLayout values = line();
         add(values,single(label(book.price(s),38,INK,700)),0,AUTO);
-        page.refreshIcon = action("refresh","Refresh prices",this::manualRefresh);
+        page.refreshIcon = new RefreshButton(this,"Refresh prices",this::manualRefresh);
+        page.refreshIcon.loading(busy);
         add(values,page.refreshIcon,44,44);
         add(details,values,FILL,AUTO);
         boolean available = book.quote(s)!=null;
@@ -1670,21 +1713,5 @@ public final class MainActivity extends Activity implements MarketEngine.Listene
             add(pair,info,0,AUTO);
         }
         add(stats,pair,FILL,AUTO);
-    }
-
-    private void drawRanges() {
-        rangePicker.removeAllViews();
-        for (String interval : new String[]{"1D","1W","1M","3M","1Y"}) {
-            boolean active = interval.equals(range);
-            TextView option = label(interval,14,active ? SURFACE : MUTED,active ? 700 : 550);
-            option.setSelected(active);
-            option.setGravity(Gravity.CENTER);
-            tap(option,active ? INK : 0,12,() -> {
-                range=interval;
-                drawRanges();
-                requestChart(false);
-            });
-            add(rangePicker,option,0,40);
-        }
     }
 }

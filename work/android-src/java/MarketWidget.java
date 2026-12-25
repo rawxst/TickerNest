@@ -103,7 +103,7 @@ public final class MarketWidget extends AppWidgetProvider {
 
     public static void watch(Context c, Collection<String> watchlist) {
         prefs(c).edit().putString("symbols",symbols(watchlist).toString()).apply();
-        // Keep the local save immediate. Merge rapid edits and let the star or
+        // Keep the local save immediate. Merge rapid edits and let the heart or
         // Undo action paint before sending widget and scheduler IPC.
         if(pendingWatch!=null) return;
         Context app=c.getApplicationContext();

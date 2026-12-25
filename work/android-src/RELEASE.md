@@ -1,14 +1,14 @@
-# TickerNest 5.0 Android packaging
+# TickerNest 5.1 Android packaging
 
-The Android application ID is `app.stocktracker.india`. Version code 10 targets API 36 and supports API 26 and later. Run these commands in PowerShell 7 from the workspace root. The top-level README lists the JDK, build tools and bundletool paths.
+The Android application ID is `app.stocktracker.india`. Version code 11 targets API 36 and supports API 26 and later. Run these commands in PowerShell 7 from the workspace root. The top-level README lists the JDK, build tools and bundletool paths.
 
 ## Choose a build
 
 | Mode | Signed files in outputs | Purpose |
 | --- | --- | --- |
-| Default | `TickerNest-5.0.apk` and `TickerNest-5.0.aab` | Development testing with the original data adapters and logos |
-| `-Staging` | `TickerNest-5.0-staging.apk` and `TickerNest-5.0-staging.aab` | Offline verification of the fixed-server package using a reserved, unreachable domain |
-| `-Production -ConfigPath $config` | `TickerNest-5.0-production.apk` and `TickerNest-5.0-production.aab` | Publisher build with a fixed service, published privacy URL and publisher-supplied signing key |
+| Default | `TickerNest-5.1.apk` and `TickerNest-5.1.aab` | Development testing with the original data adapters and logos |
+| `-Staging` | `TickerNest-5.1-staging.apk` and `TickerNest-5.1-staging.aab` | Offline verification of the fixed-server package using a reserved, unreachable domain |
+| `-Production -ConfigPath $config` | `TickerNest-5.1-production.apk` and `TickerNest-5.1-production.aab` | Publisher build with a fixed service, published privacy URL and publisher-supplied signing key |
 
 All three modes share the application ID. Installing a second build on a test device replaces the previous one when the signer and version permit. Use a separate device or emulator for clean-install tests. The default and staging builds share the existing local test signer. When the test key and password files are both absent, the APK script generates a new test identity. A different identity cannot update the original installation.
 
@@ -46,7 +46,7 @@ $config = Join-Path $HOME '.config/TickerNest/production.json'
 ./work/android-src/bundle.ps1 -Production -ConfigPath $config
 ```
 
-Production signing requires explicit inputs. Both fixed-server builds exclude `company_*` images and all WebView assets. Build folders are `work/android-50`, `work/android-50-staging` and `work/android-50-production`. The APK step records the chosen settings and digests of the APK, manifest, resource archive and key file in the selected build folder. The bundle step checks this record, validates the signed App Bundle with bundletool and compares its DEX and assets to the APK. If any input changes, rerun both steps in order. Only use files from a completed build.
+Production signing requires explicit inputs. Both fixed-server builds exclude `company_*` images and all WebView assets. Build folders are `work/android-51`, `work/android-51-staging` and `work/android-51-production`. The APK step records the chosen settings and digests of the APK, manifest, resource archive and key file in the selected build folder. The bundle step checks this record, validates the signed App Bundle with bundletool and compares its DEX and assets to the APK. If any input changes, rerun both steps in order. Only use files from a completed build.
 
 ## Before distribution
 

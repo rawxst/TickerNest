@@ -54,9 +54,13 @@ final class Words {
         word("Watch your favourites","अपने पसंदीदा शेयर देखें","आवडते शेअर पाहा");
         word("Explore price history","पुराने भाव देखें","मागील भाव पाहा");
         word("Stay up to date","नई जानकारी पाते रहें","नवीन माहिती मिळवा");
-        word("Tap a star to save a stock in the current watchlist. Switch lists or create another from the list name.",
-                "अपनी वॉचलिस्ट में शेयर सहेजने के लिए तारे पर टैप करें। सूची बदलने या नई सूची बनाने के लिए उसके नाम पर टैप करें।",
-                "सध्याच्या वॉचलिस्टमध्ये शेअर जतन करण्यासाठी ताऱ्यावर टॅप करा. यादी बदलण्यासाठी किंवा नवीन यादी तयार करण्यासाठी तिच्या नावावर टॅप करा.");
+        word("Hold to delete","हटाने के लिए दबाए रखें","हटवण्यासाठी दाबून ठेवा");
+        word("This removes the price alert from this device.","इस डिवाइस से भाव का अलर्ट हट जाएगा।","या डिव्हाइसवरून किमतीचा अलर्ट हटवला जाईल.");
+        word("Save %s to watchlist","%s को वॉचलिस्ट में जोड़ें","%s वॉचलिस्टमध्ये जतन करा");
+        word("Remove %s from watchlist","%s को वॉचलिस्ट से हटाएँ","%s वॉचलिस्टमधून हटवा");
+        word("Tap a heart to save a stock in the current watchlist. Switch lists or create another from the list name.",
+                "अपनी वॉचलिस्ट में शेयर सहेजने के लिए दिल के निशान पर टैप करें। सूची बदलने या नई सूची बनाने के लिए उसके नाम पर टैप करें।",
+                "सध्याच्या वॉचलिस्टमध्ये शेअर जतन करण्यासाठी हृदयाच्या चिन्हावर टॅप करा. यादी बदलण्यासाठी किंवा नवीन यादी तयार करण्यासाठी तिच्या नावावर टॅप करा.");
         word("Open a stock to inspect prices, switch to candles or compare two companies across the same dates.",
                 "भाव देखने के लिए शेयर खोलें। कैंडल चार्ट चुनें या एक ही अवधि में दो कंपनियों के भावों की तुलना करें।",
                 "भाव पाहण्यासाठी शेअर उघडा. कँडल चार्ट निवडा किंवा एकाच कालावधीत दोन कंपन्यांच्या भावांची तुलना करा.");
@@ -259,9 +263,9 @@ final class Words {
         word("Stocks and indices","शेयर और सूचकांक","शेअर आणि निर्देशांक");
         word("Save your first stock","पहला शेयर सहेजें","पहिला शेअर जतन करा");
         word("No matching stocks","कोई शेयर नहीं मिला","शेअर सापडला नाही");
-        word("Tap a star to add a stock to your watchlist.",
-                "वॉचलिस्ट में शेयर जोड़ने के लिए तारे पर टैप करें।",
-                "वॉचलिस्टमध्ये शेअर जोडण्यासाठी ताऱ्यावर टॅप करा.");
+        word("Tap a heart to add a stock to your watchlist.",
+                "वॉचलिस्ट में शेयर जोड़ने के लिए दिल के निशान पर टैप करें।",
+                "वॉचलिस्टमध्ये शेअर जोडण्यासाठी हृदयाच्या चिन्हावर टॅप करा.");
         word("Try a different filter.","दूसरा फ़िल्टर चुनें।","दुसरा फिल्टर निवडा.");
         word("Find stocks","शेयर खोजें","शेअर शोधा");
         word("Undo","वापस लें","पूर्ववत");

@@ -191,6 +191,12 @@ public final class MarketEngine {
         }
     }
 
+    boolean pendingPreview(String symbol) {
+        if(previewSymbols!=null)
+            for(String key:previewSymbols) if(key.equals(symbol)) return true;
+        return false;
+    }
+
     public void cancelPreview() {
         if (previewTask != null) previewTask.cancel(true);
         previewTask = null;

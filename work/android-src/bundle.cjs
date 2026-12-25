@@ -5,7 +5,7 @@ const path = require('node:path');
 const base = path.resolve(__dirname, '../../outputs/stock-tracker');
 const web = path.join(__dirname, 'web');
 // Development only. Fixed-server builds run the native client without WebView assets.
-const dest = path.resolve(__dirname, '../android-50/assets');
+const dest = path.resolve(__dirname, '../android-51/assets');
 fs.mkdirSync(dest, { recursive: true });
 const source = name => fs.readFileSync(path.join(base, name), 'utf8').replace(/^\uFEFF/, '');
 const emit = (name, text) => fs.writeFileSync(path.join(dest, name), text);

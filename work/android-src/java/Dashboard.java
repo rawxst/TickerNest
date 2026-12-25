@@ -74,7 +74,20 @@ final class Dashboard {
         }
         add(row,labels,0,AUTO);
         gap(row,14);
-        Switch control=new Switch(a);
+        Switch control=new Switch(a) {
+            private android.animation.ObjectAnimator squeeze;
+            @Override public void setChecked(boolean value) {
+                boolean changed=value!=isChecked();
+                super.setChecked(value);
+                if(!changed || !isShown() || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+                if(squeeze!=null) squeeze.cancel();
+                squeeze=android.animation.ObjectAnimator.ofPropertyValuesHolder(this,
+                        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X,getScaleX(),.89f,1.035f,1),
+                        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y,getScaleY(),1.09f,.97f,1));
+                squeeze.setDuration(245);
+                squeeze.start();
+            }
+        };
         StateListDrawable track=new StateListDrawable();
         int off=Theme.dark(a) ? 0xFF65686B : 0xFF888C90;
         int[] on={android.R.attr.state_checked};

@@ -47,7 +47,7 @@ final class Segments extends LinearLayout {
             });
             add(this,item,0,42);
         }
-        movement.setDuration(205);
+        movement.setDuration(255);
         movement.setInterpolator(EASE);
         movement.addUpdateListener(anim->{
             position=from+(selected-from)*(float)anim.getAnimatedValue();
@@ -80,7 +80,12 @@ final class Segments extends LinearLayout {
         if(getChildCount()==0) return;
         float width=(getWidth()-getPaddingLeft()-getPaddingRight())/(float)getChildCount();
         float x=getPaddingLeft()+position*width;
-        canvas.drawRoundRect(x,getPaddingTop(),x+width,getHeight()-getPaddingBottom(),radius,radius,slider);
+        // Widen only in flight so both edges land exactly on the selected segment.
+        float t=movement.isRunning() ? movement.getAnimatedFraction() : 1;
+        float reach=Math.min(width*.12f,Math.abs(selected-from)*width*.065f)*4*t*(1-t);
+        canvas.drawRoundRect(Math.max(getPaddingLeft(),x-reach),getPaddingTop(),
+                Math.min(getWidth()-getPaddingRight(),x+width+reach),
+                getHeight()-getPaddingBottom(),radius,radius,slider);
     }
 
     @Override protected void onDetachedFromWindow() {

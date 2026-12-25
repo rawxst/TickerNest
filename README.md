@@ -2,23 +2,31 @@
 
 A native Android app for tracking Indian equities and indices. Search companies, follow multiple watchlists, inspect price history, and set price alerts. The interface supports English, Hindi, and Marathi.
 
-[Download the Android test APK](https://github.com/rawxst/TickerNest/releases/download/v5.0.0/TickerNest-5.0.apk) · [Watch the preview](https://github.com/rawxst/TickerNest/releases/download/v5.0.0/TickerNest-5.0-Preview.mp4) · [Build instructions](work/android-src/RELEASE.md)
+[Download the Android test APK](https://github.com/rawxst/TickerNest/releases/download/v5.1.0/TickerNest-5.1.apk) · [Watch the preview](https://github.com/rawxst/TickerNest/releases/download/v5.1.0/TickerNest-5.1-Preview.mp4) · [Build instructions](work/android-src/RELEASE.md)
 
 <p>
   <img src="release/Screenshots/Markets.png" width="23%" alt="Market index and stocks" />
   <img src="release/Screenshots/Watchlist.png" width="23%" alt="Watchlist with price changes" />
   <img src="release/Screenshots/Explore.png" width="23%" alt="Sector heatmap" />
-  <img src="release/Screenshots/Candles.png" width="23%" alt="Candlestick chart in light mode" />
+  <img src="release/Screenshots/Candles.png" width="23%" alt="Candlestick chart" />
 </p>
 
 Screenshots show historical data. The development build uses delayed market data. A licensed real-time feed is separate.
 
 - [Android source](work/android-src) and [shared market data adapters](outputs/stock-tracker)
 - [Optional quote server](work/stock-backend)
-- [Test results and known limitations](release/Verification-5.0.md)
+- [Test results and known limitations](release/Verification-5.1.md)
 
 
-Development build of the native Android stock tracker, version code 10, package `app.stocktracker.india`. This build installs over 4.5 when signed with the same key. The archive excludes credentials and signing keys.
+Development build of the native Android stock tracker, version code 11, package `app.stocktracker.india`. This build installs over 5.0 when signed with the same key. The archive excludes credentials and signing keys.
+
+## Changes in 5.1
+
+- Tap a heart to save a stock. It fills from below and drains when you remove the stock. Your existing favourites carry over.
+- In Watchlist, tap the three dots to open the menu from the button. Hold a row in Custom order with All selected to tilt and move it.
+- Choose Delete on a watchlist or tap an alert's trash button. Hold the red control for about a second to confirm. Lift early or slide off to cancel. Keyboard and accessibility activation opens a conventional confirmation.
+- Pull down at the top of Markets or Watchlist to stretch the list and refresh prices. The refresh button becomes a progress ring. Placeholders give way to available quotes and mini charts as they arrive.
+- Search expands from the toolbar. Selections glide across filters and chart periods. Customize Markets switches compress briefly as they change.
 
 ## Changes in 5.0
 
@@ -70,7 +78,7 @@ Development build of the native Android stock tracker, version code 10, package 
 
 ## Using the app
 
-* Open Watchlist and tap the name to create or select a list. Swipe horizontally to switch lists. In Custom order with All selected, hold a row and drag it to change order. The star always acts on the selected list. The menu lets you rename a list, remove it when multiple lists exist, or request a home screen widget.
+* Open Watchlist and tap the name to create or select a list. Swipe horizontally to switch lists. In Custom order with All selected, hold a row and drag it to change order. The heart always acts on the selected list. The menu lets you rename a list, remove it when multiple lists exist, or request a home screen widget.
 * The widget follows the first three symbols of the active list. Launchers can require manual installation from their Widgets panel. The time on the widget refers to the oldest available displayed quote.
 * Open a stock and choose Candles or Compare. Candles require complete open, high, low and close values. The free intraday view shows the opening price and snapshots collected during the session. Comparison normalises both series to their first shared observation. Historical closes may be unadjusted for corporate actions.
 * Explore covers the ten featured stocks or the current watchlist. The news and calendar panels can show licensed server items. The device-only version offers a price recap, exchange links and remaining holidays from the [NSE 2026 circular](https://archives.nseindia.com/content/circulars/CMTR71775.pdf). Update the dates for later years.
@@ -90,7 +98,7 @@ For the stock list and quote-cache tests, place [org.json 20250517](https://repo
 
 After building, run `./work/history41-tests/test.ps1` and `./work/alerts41-tests/test.ps1` with the same JSON library. The cache tests use an in-memory replacement for Android storage. The alert tests load the compiled alert model. Run `node --test work/stock-backend/test.cjs work/feed44-tests/test.cjs` to check the server and phone adapters using simulated provider responses.
 
-The captures in `release/Screenshots` document emulator tests of 5.0. The store graphics, release checklist and previous verification report in `release/` are historical drafts from 4.5. See `release/Verification-5.0.md` for the current tests. They include historical prices and the prototype's company logos. Verify data and artwork rights and recapture from the final approved build before submitting store materials.
+The captures in `release/Screenshots` document emulator tests of 5.0 and 5.1. The store graphics, release checklist and previous verification report in `release/` are historical drafts from 4.5. See `release/Verification-5.1.md` for the current tests. They include historical prices and the prototype's company logos. Verify data and artwork rights and recapture from the final approved build before submitting store materials.
 
 ## Production preparation
 

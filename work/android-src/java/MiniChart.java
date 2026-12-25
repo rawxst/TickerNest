@@ -21,6 +21,17 @@ final class MiniChart extends View {
     private double[] prices;
     private int gradientHeight;
     private float lastX, lastY;
+    private final Paint placeholder=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean waiting;
+    private float handoff=1;
+    private android.animation.ValueAnimator reveal;
+
+    void loading() {
+        if(waiting || prices!=null) return;
+        waiting=true;
+        handoff=0;
+        invalidate();
+    }
 
     MiniChart(Context context) {
         super(context);
@@ -37,6 +48,20 @@ final class MiniChart extends View {
                 ? IMPORTANT_FOR_ACCESSIBILITY_NO : IMPORTANT_FOR_ACCESSIBILITY_YES);
         if (values != null && values.length < 2) values = null;
         boolean changed = !Arrays.equals(prices, values);
+        if(waiting || changed) {
+            if(reveal!=null) reveal.cancel();
+            handoff=1;
+            if(waiting && values!=null && isShown() && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                handoff=0;
+                reveal=android.animation.ValueAnimator.ofFloat(0,1);
+                reveal.setDuration(285);
+                reveal.setInterpolator(Ui.EASE);
+                reveal.addUpdateListener(v->{handoff=(float)v.getAnimatedValue(); invalidate();});
+                reveal.start();
+            }
+            waiting=false;
+            invalidate();
+        }
         if (!changed && stroke.getColor() == color) return;
         // A row can be recycled or its caller can reuse a price buffer between quotes.
         if (changed) prices = values == null ? null : values.clone();
@@ -93,9 +118,20 @@ final class MiniChart extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (line.isEmpty()) return;
+        if(handoff<1) {
+            placeholder.setColor(Ui.alpha(Ui.LINE,Math.round(220*(1-handoff))));
+            float y=getHeight()/2f;
+            canvas.drawRoundRect(3*density,y-6*density,getWidth()-3*density,y+6*density,
+                    5*density,5*density,placeholder);
+        }
+        if(line.isEmpty()) return;
+        if(handoff<1) {
+            canvas.save();
+            canvas.clipRect(0,0,getWidth()*handoff,getHeight());
+        }
         canvas.drawPath(area,fill);
         canvas.drawPath(line,stroke);
         canvas.drawCircle(lastX,lastY,2.25f * density,point);
+        if(handoff<1) canvas.restore();
     }
 }

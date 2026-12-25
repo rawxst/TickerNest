@@ -14,7 +14,7 @@ The signed APK and AAB supplied alongside this kit are for device testing. The p
 
 ## Reviewer walkthrough
 
-The app requires no TickerNest login. Start on Markets, open a company, and select a chart period. Use Search and tap a star to add a company. In Watchlist, remove a stock and tap Undo. In Alerts, decline notifications to retain in-app alerts. Settings includes privacy details, feedback, third-party licences and an app reset with a confirmation dialog.
+The app requires no TickerNest login. Start on Markets, open a company, and select a chart period. Use Search and tap a heart to add a company. In Watchlist, remove a stock and tap Undo. In Alerts, decline notifications to retain in-app alerts. Settings includes privacy details, feedback, third-party licences and an app reset with a confirmation dialog.
 
 ## Rebuilding graphics
 

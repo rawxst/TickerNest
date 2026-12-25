@@ -16,7 +16,7 @@ import static app.stocktracker.india.Words.tr;
 
 final class Options {
     private static final int EXPORT=640, IMPORT=641;
-    private static final String RELEASE="TickerNest 5.0";
+    private static final String RELEASE="TickerNest 5.1";
     private final Activity a;
     private final StockBook book;
     private final MarketEngine engine;
@@ -29,7 +29,7 @@ final class Options {
     private final String[] homes={"Markets","Watchlist","Alerts","Explore"};
     private final String[] tips={"Watch your favourites","Explore price history","Stay up to date"};
     private final String[] help={
-        "Tap a star to save a stock in the current watchlist. Switch lists or create another from the list name.",
+        "Tap a heart to save a stock in the current watchlist. Switch lists or create another from the list name.",
         "Open a stock to inspect prices, switch to candles or compare two companies across the same dates.",
         "Pin your watchlist to the home screen or set an alert. Prices may be delayed. Check the time beside each quote."
     };
@@ -66,7 +66,7 @@ final class Options {
         LinearLayout page=stack(a);
         inset(page,22,10);
         LinearLayout head=row(a);
-        String[] icons={"star_on","market_on","widget"};
+        String[] icons={"heart_on","market_on","widget"};
         ImageView icon=icon(a,icons[step],ACCENT,26);
         icon.setBackground(bg(a,LIGHT,16));
         inset(icon,12,12);
@@ -262,7 +262,7 @@ final class Options {
         ImageView manage=icon(a,"dots",INK,23);
         inset(manage,10,10);
         manage.setContentDescription(tr("Manage watchlists"));
-        tap(manage,PAPER,16,this::manage);
+        tap(manage,PAPER,16,()->manage(manage));
         add(header,manage,48,48);
         return header;
     }
@@ -286,17 +286,56 @@ final class Options {
         listChanged.run();
     }
 
-    private void manage() {
-        String[] labels={tr("New watchlist"),tr("Rename"),tr("Home screen widget"),tr("Delete")};
-        dialog().setTitle(book.active).setItems(Arrays.copyOf(labels,book.lists.size()==1 ? 3 : 4),(d,i)->{
-            if(i<2) edit(i==1);
-            else if(i==2) pinWidget();
-            else dialog().setTitle(String.format(Locale.ROOT,tr("Delete %s?"),book.active))
-                    .setMessage(tr("This removes the list and its saved stocks from this device."))
-                    .setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Delete"),(q,j)->{
-                        book.deleteActive(); listChanged.run();
-                    }).show();
-        }).show();
+    private void manage(View anchor) {
+        String active=book.active;
+        LinearLayout menu=stack(a);
+        menu.setBackground(bg(a,PAPER,18));
+        menu.setClipToOutline(true);
+        inset(menu,6,6);
+        int width=Math.min(dp(a,264),a.getResources().getDisplayMetrics().widthPixels-dp(a,32));
+        PopupWindow popup=new PopupWindow(menu,width,AUTO,true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        popup.setElevation(dp(a,10));
+        popup.setOutsideTouchable(true);
+        popup.setAnimationStyle(0);
+        String[] titles={"New watchlist","Rename","Home screen widget","Delete"};
+        String[] icons={"plus","edit","widget","trash"};
+        for(int i=0;i<(book.lists.size()>1 ? 4 : 3);i++) {
+            int slot=i, tint=i==3 ? DOWN : INK;
+            LinearLayout option=row(a);
+            inset(option,12,12);
+            option.setMinimumHeight(dp(a,48));
+            add(option,icon(a,icons[i],tint,20),20,20);
+            gap(option,12);
+            add(option,text(a,titles[i],15,tint,600),0,AUTO);
+            tap(option,0,12,()->{
+                popup.dismiss();
+                if(!active.equals(book.active)) return;
+                if(slot<2) edit(slot==1);
+                else if(slot==2) pinWidget();
+                else HoldDelete.show(a,String.format(Locale.ROOT,tr("Delete %s?"),active),
+                        tr("This removes the list and its saved stocks from this device."),()->{
+                    if(active.equals(book.active)) { book.deleteActive(); listChanged.run(); }
+                });
+            });
+            add(menu,option,FILL,AUTO);
+        }
+        if(android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            menu.setPivotX(width-anchor.getWidth()/2f);
+            menu.setPivotY(0);
+            menu.setScaleX(.25f);
+            menu.setScaleY(.18f);
+            menu.setAlpha(0);
+            menu.setTranslationY(-anchor.getHeight()*.45f);
+            for(int i=0;i<menu.getChildCount();i++) {
+                View item=menu.getChildAt(i);
+                item.setAlpha(0);
+                item.animate().alpha(1).setStartDelay(55+i*25).setDuration(145).start();
+            }
+            menu.animate().scaleX(1).scaleY(1).alpha(1).translationY(0)
+                    .setDuration(245).setInterpolator(EASE).start();
+        }
+        popup.showAsDropDown(anchor,0,dp(a,4),Gravity.END);
     }
 
     private void edit(boolean rename) {
